@@ -87,9 +87,15 @@ with tab_inspect:
         with u_col2:
             up_ref = st.file_uploader("2. Golden Reference Photo (Optional)", type=["jpg", "jpeg", "png"])
         if up_img is not None:
-            image_bgr = cv2.cvtColor(np.array(Image.open(up_img).convert("RGB")), cv2.COLOR_RGB2BGR)
+            pil_img = Image.open(up_img).convert("RGB")
+            if pil_img.width > 640:
+                pil_img = pil_img.resize((640, int(pil_img.height * 640 / pil_img.width)))
+            image_bgr = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
         if up_ref is not None:
-            ref_bgr = cv2.cvtColor(np.array(Image.open(up_ref).convert("RGB")), cv2.COLOR_RGB2BGR)
+            pil_ref = Image.open(up_ref).convert("RGB")
+            if pil_ref.width > 640:
+                pil_ref = pil_ref.resize((640, int(pil_ref.height * 640 / pil_ref.width)))
+            ref_bgr = cv2.cvtColor(np.array(pil_ref), cv2.COLOR_RGB2BGR)
 
     if image_bgr is not None:
         annotated_bgr, mask_gray, df_defects, perf = inspect_surface_defects(
