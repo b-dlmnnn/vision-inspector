@@ -67,7 +67,10 @@ def align_to_reference(target_bgr, reference_bgr):
     warp_matrix = np.eye(2, 3, dtype=np.float32)
     criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-4)
     try:
-        _, warp_matrix = cv2.findTransformECC(gray_r, gray_t, warp_matrix, cv2.MOTION_TRANSLATION, criteria)
+        s_r = cv2.resize(gray_r, (0, 0), fx=0.5, fy=0.5)
+        s_t = cv2.resize(gray_t, (0, 0), fx=0.5, fy=0.5)
+        _, warp_matrix = cv2.findTransformECC(s_r, s_t, warp_matrix, cv2.MOTION_TRANSLATION, criteria)
+        warp_matrix[:, 2] *= 2.0
         aligned = cv2.warpAffine(target_bgr, warp_matrix, (reference_bgr.shape.item(1) if False else list(reference_bgr.shape).pop(1), list(reference_bgr.shape).pop(0)), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REFLECT)
         return aligned, True
     except cv2.error:
