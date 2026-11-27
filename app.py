@@ -246,7 +246,8 @@ with tab_edge:
         seg_test_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
         seg_golden_rgb = cv2.cvtColor(ref_bgr, cv2.COLOR_BGR2RGB)
     else:
-        seg_golden_rgb, seg_test_rgb, _ = generate_synthetic_pcb(seed=42, inject_defects=True)
+        seg_golden_rgb, _ = generate_synthetic_pcb(seed=42, inject_defects=False)
+    seg_test_rgb, _ = generate_synthetic_pcb(seed=42, inject_defects=True)
 
     # 1. Pixel Segmentation & 2. PatchCore Anomaly Heatmap
     pixel_mask, seg_overlay, defect_px, defect_pct = run_pixel_segmentation(
