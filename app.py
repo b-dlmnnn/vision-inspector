@@ -81,9 +81,15 @@ with tab_inspect:
         if cam_file is not None:
             image_bgr = cv2.cvtColor(np.array(Image.open(cam_file).convert("RGB")), cv2.COLOR_RGB2BGR)
     else:
-        up_img = st.file_uploader("Upload PCB, Wafer, or Surface Photo (Not Stored)", type=list(("jpg", "jpeg", "png")))
+        u_col1, u_col2 = st.columns(2)
+        with u_col1:
+            up_img = st.file_uploader("1. Test Surface Photo (Required)", type=["jpg", "jpeg", "png"])
+        with u_col2:
+            up_ref = st.file_uploader("2. Golden Reference Photo (Optional)", type=["jpg", "jpeg", "png"])
         if up_img is not None:
             image_bgr = cv2.cvtColor(np.array(Image.open(up_img).convert("RGB")), cv2.COLOR_RGB2BGR)
+        if up_ref is not None:
+            ref_bgr = cv2.cvtColor(np.array(Image.open(up_ref).convert("RGB")), cv2.COLOR_RGB2BGR)
 
     if image_bgr is not None:
         annotated_bgr, mask_gray, df_defects, perf = inspect_surface_defects(
