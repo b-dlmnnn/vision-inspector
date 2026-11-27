@@ -65,7 +65,7 @@ def align_to_reference(target_bgr, reference_bgr):
     gray_t = cv2.cvtColor(target_bgr, cv2.COLOR_BGR2GRAY)
     gray_r = cv2.cvtColor(reference_bgr, cv2.COLOR_BGR2GRAY)
     warp_matrix = np.eye(2, 3, dtype=np.float32)
-    criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-4)
+    criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 50, 1e-4)
     try:
         s_r = cv2.resize(gray_r, (0, 0), fx=0.5, fy=0.5)
         s_t = cv2.resize(gray_t, (0, 0), fx=0.5, fy=0.5)
