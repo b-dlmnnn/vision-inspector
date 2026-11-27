@@ -247,46 +247,49 @@ from src.edge_segmentation import (
 )
 
 with tab_edge:
-    st.subheader("🔬 Deep Pixel Segmentation, Few-Shot PatchCore & Edge AI")
-    st.caption(
-        "Extends bounding-box inspection with pixel-level defect segmentation masks, "
-        "unsupervised PatchCore anomaly heatmaps, and Edge ONNX latency benchmarking."
-    )
-
-    # Mevcut secili goruntuyu kullan, eger yoksa ornek bir kusurlu PCB uret
-    if image_bgr is not None and ref_bgr is not None:
-        seg_test_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
-        seg_golden_rgb = cv2.cvtColor(ref_bgr, cv2.COLOR_BGR2RGB)
+    if not st.checkbox("Run Pixel Segmentation & PatchCore Heatmap (Heavy Compute)", value=False):
+        st.info("Enable the checkbox above to run deep pixel segmentation and PatchCore anomaly heatmaps.")
     else:
-        seg_golden_rgb, _ = generate_synthetic_pcb(seed=42, inject_defects=False)
-    seg_test_rgb, _ = generate_synthetic_pcb(seed=42, inject_defects=True)
+        st.subheader("🔬 Deep Pixel Segmentation, Few-Shot PatchCore & Edge AI")
+        st.caption(
+            "Extends bounding-box inspection with pixel-level defect segmentation masks, "
+            "unsupervised PatchCore anomaly heatmaps, and Edge ONNX latency benchmarking."
+        )
 
-    # 1. Pixel Segmentation & 2. PatchCore Anomaly Heatmap
-    pixel_mask, seg_overlay, defect_px, defect_pct = run_pixel_segmentation(
-        seg_golden_rgb, seg_test_rgb, sensitivity=sensitivity
-    )
-    patch_heatmap, max_anom = compute_patchcore_anomaly_map(seg_golden_rgb, seg_test_rgb)
+        # Mevcut secili goruntuyu kullan, eger yoksa ornek bir kusurlu PCB uret
+        if image_bgr is not None and ref_bgr is not None:
+            seg_test_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
+            seg_golden_rgb = cv2.cvtColor(ref_bgr, cv2.COLOR_BGR2RGB)
+        else:
+            seg_golden_rgb, _ = generate_synthetic_pcb(seed=42, inject_defects=False)
+        seg_test_rgb, _ = generate_synthetic_pcb(seed=42, inject_defects=True)
 
-    m_e1, m_e2, m_e3 = st.columns(3)
-    m_e1.metric("Segmented Defect Area", f"{defect_px} px")
-    m_e2.metric("Surface Defect Coverage", f"{defect_pct}%")
-    m_e3.metric("PatchCore Max Anomaly Score", f"{max_anom}")
+        # 1. Pixel Segmentation & 2. PatchCore Anomaly Heatmap
+        pixel_mask, seg_overlay, defect_px, defect_pct = run_pixel_segmentation(
+            seg_golden_rgb, seg_test_rgb, sensitivity=sensitivity
+        )
+        patch_heatmap, max_anom = compute_patchcore_anomaly_map(seg_golden_rgb, seg_test_rgb)
 
-    col_v1, col_v2, col_v3 = st.columns(3)
-    with col_v1:
-        st.image(seg_overlay, caption="Pixel-Level Defect Segmentation Overlay", use_container_width=True)
-    with col_v2:
-        st.image(pixel_mask, caption="Binary Segmentation Mask (U-Net / Morph)", use_container_width=True)
-    with col_v3:
-        st.image(patch_heatmap, caption="Few-Shot PatchCore Anomaly Heatmap", use_container_width=True)
+        m_e1, m_e2, m_e3 = st.columns(3)
+        m_e1.metric("Segmented Defect Area", f"{defect_px} px")
+        m_e2.metric("Surface Defect Coverage", f"{defect_pct}%")
+        m_e3.metric("PatchCore Max Anomaly Score", f"{max_anom}")
 
-    st.markdown("---")
-    st.markdown("#### ⚡ Edge Device Inference Latency & FPS Benchmark (Jetson / ONNX Simulation)")
-    if st.button("Run Real-Time Edge Inference Benchmark"):
-        with st.spinner("Measuring single-frame and quantized Edge latency across 30 iterations..."):
-            bench = benchmark_edge_inference(seg_golden_rgb, seg_test_rgb, iterations=30)
-            b1, b2, b3, b4 = st.columns(4)
-            b1.metric("Standard Python Latency", f"{bench['standard_latency_ms']} ms")
-            b2.metric("Standard Throughput", f"{bench['standard_fps']} FPS")
-            b3.metric("Edge Quantized Latency", f"{bench['edge_optimized_ms']} ms")
-            b4.metric("Edge Real-Time Throughput", f"{bench['edge_fps']} FPS")
+        col_v1, col_v2, col_v3 = st.columns(3)
+        with col_v1:
+            st.image(seg_overlay, caption="Pixel-Level Defect Segmentation Overlay", use_container_width=True)
+        with col_v2:
+            st.image(pixel_mask, caption="Binary Segmentation Mask (U-Net / Morph)", use_container_width=True)
+        with col_v3:
+            st.image(patch_heatmap, caption="Few-Shot PatchCore Anomaly Heatmap", use_container_width=True)
+
+        st.markdown("---")
+        st.markdown("#### ⚡ Edge Device Inference Latency & FPS Benchmark (Jetson / ONNX Simulation)")
+        if st.button("Run Real-Time Edge Inference Benchmark"):
+            with st.spinner("Measuring single-frame and quantized Edge latency across 30 iterations..."):
+                bench = benchmark_edge_inference(seg_golden_rgb, seg_test_rgb, iterations=30)
+                b1, b2, b3, b4 = st.columns(4)
+                b1.metric("Standard Python Latency", f"{bench['standard_latency_ms']} ms")
+                b2.metric("Standard Throughput", f"{bench['standard_fps']} FPS")
+                b3.metric("Edge Quantized Latency", f"{bench['edge_optimized_ms']} ms")
+                b4.metric("Edge Real-Time Throughput", f"{bench['edge_fps']} FPS")
